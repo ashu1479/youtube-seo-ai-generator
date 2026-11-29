@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube SEO AI Generator</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d32;--muted:#a8b3c7;--text:#f4f7fb;--accent:#8b5cf6;--line:#2b3853}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1020,#15132b);color:var(--text);font:15px Inter,system-ui,Arial}
+main{max-width:1120px;margin:32px auto;padding:0 18px}.hero{margin-bottom:22px}.hero h1{font-size:clamp(27px,4vw,40px);margin:0 0 8px}.hero p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:360px 1fr;gap:18px}.panel{background:rgba(21,29,50,.94);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 45px #0003}
+h2{font-size:18px;margin:0 0 16px}label{display:block;font-size:13px;color:#d6deec;margin:13px 0 6px}
+input,textarea,select{width:100%;background:#0d1528;border:1px solid #34425e;color:white;border-radius:9px;padding:11px;font:inherit}
+textarea{min-height:78px;resize:vertical}button{border:0;border-radius:10px;padding:12px 16px;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.primary{width:100%;margin-top:18px}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+#status{margin-top:12px;color:#c4b5fd;font-size:13px}.empty{color:var(--muted);text-align:center;padding:70px 20px;border:1px dashed #3a4762;border-radius:14px}
+.block{border-top:1px solid var(--line);padding:17px 0}.block:first-child{border:0;padding-top:0}.block h3{font-size:15px;margin:0 0 10px}
+.title-option{background:#0d1528;border:1px solid #34425e;padding:12px;border-radius:10px;margin:9px 0}
+.title-option strong{display:block;margin-bottom:6px}.small{font-size:12px;color:var(--muted)}
+.copy{background:#263451;padding:7px 10px;font-size:12px;margin-top:8px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}.pill{background:#263451;border-radius:20px;padding:6px 9px;font-size:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1528;border-radius:10px;padding:13px;line-height:1.55}
+@media(max-width:800px){.layout{grid-template-columns:1fr}main{margin:20px auto}}
+</style></head>
+<body><main>
+<div class="hero"><h1>✨ YouTube SEO AI Generator</h1><p>Generate title ideas, descriptions, hashtags and tags for your next upload with Gemini.</p></div>
+<div class="layout">
+<section class="panel">
+<h2>🎬 Video details</h2>
+<form id="form">
+<label>Song / Video name *</label><input id="song_name" required placeholder="e.g. Radhe Radhe">
+<label>Artist / Singer *</label><input id="artist" required placeholder="e.g. Meet Bros, Amit Gupta">
+<label>Video topic / context *</label><textarea id="topic" required placeholder="Describe the song, mood, film, devotional theme or key details..."></textarea>
+<label>Video type</label><select id="video_type"><option>Official Song / Music Video</option><option>Devotional Bhajan</option><option>Lyrics Video</option><option>Jukebox / Playlist</option><option>Shorts</option><option>Live Performance</option><option>Other</option></select>
+<label>Language</label><select id="language"><option>Hindi</option><option>English</option><option>Marathi</option><option>Punjabi</option><option>Other / Multilingual</option></select>
+<label>Target audience / market</label><input id="audience" value="India">
+<label>Channel type</label><input id="channel_type" value="Music / Devotional / Entertainment">
+<label>Extra keywords (optional)</label><input id="extra_keywords" placeholder="e.g. Krishna bhajan, romantic songs, wedding songs">
+<button class="primary" id="generate" type="submit">✨ Generate YouTube SEO</button>
+<div id="status"></div>
+<p class="muted">Your Gemini API key stays on the server. Never paste it into this page.</p>
+</form></section>
+<section class="panel"><h2>📈 Generated results</h2><div id="results"><div class="empty">Your SEO suggestions will appear here.<br>Fill in the video details and click Generate.</div></div></section>
+</div>
+<p class="muted" style="margin:18px 4px">Note: AI-generated hashtags are relevance-based suggestions, not verified live trending rankings. No metadata can guarantee CTR, views or subscriber growth.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function copyText(t){navigator.clipboard.writeText(t)}
+function section(title,content){return `<div class="block"><h3>${title}</h3>${content}</div>`}
+function render(d){
+ let titles=(d.title_options||[]).map((x,i)=>`<div class="title-option"><strong>${i+1}. ${esc(x.title)}</strong><div class="small">${esc(x.angle||"")} ${esc(x.reason||"")}</div><button class="copy" onclick="copyText(${JSON.stringify(x.title)})">Copy title</button></div>`).join("");
+ let tags=(d.youtube_tags||[]).join(", ");
+ let hashes=(d.hashtags||[]).join(" ");
+ let thumbs=(d.thumbnail_text_options||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join("");
+ let notes=(d.optimization_notes||[]).map(x=>`<li>${esc(x)}</li>`).join("");
+ $("results").innerHTML =
+ section("🏆 Title options",titles)+
+ section("📝 Description",`<pre id="desc">${esc(d.description||"")}</pre><button class="copy" onclick="copyText(document.getElementById('desc').innerText)">Copy description</button>`)+
+ section("#️⃣ Hashtags",`<pre id="hash">${esc(hashes)}</pre><button class="copy" onclick="copyText(document.getElementById('hash').innerText)">Copy hashtags</button>`)+
+ section("🏷️ YouTube tags",`<pre id="tags">${esc(tags)}</pre><button class="copy" onclick="copyText(document.getElementById('tags').innerText)">Copy tags</button>`)+
+ section("🖼️ Thumbnail text ideas",`<div class="pills">${thumbs}</div>`)+
+ section("💬 Suggested pinned comment",`<pre id="pin">${esc(d.pinned_comment||"")}</pre><button class="copy" onclick="copyText(document.getElementById('pin').innerText)">Copy comment</button>`)+
+ section("💡 Optimization notes",`<ul>${notes}</ul>`);
+}
+$("form").addEventListener("submit",async e=>{
+ e.preventDefault();$("generate").disabled=true;$("status").textContent="Gemini is generating your SEO package...";
+ const payload={};["song_name","artist","topic","video_type","language","audience","channel_type","extra_keywords"].forEach(k=>payload[k]=$(k).value);
+ try{const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const data=await r.json();if(!r.ok)throw new Error(data.detail||"Request failed");render(data);$("status").textContent="Done! Review the options and copy what you need.";
+ }catch(err){$("status").textContent="Error: "+err.message;}finally{$("generate").disabled=false;}
+});
+</script></body></html>
